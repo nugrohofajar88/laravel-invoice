@@ -14,4 +14,7 @@
     <link href="{{ asset('sweetalert2/dist/sweetalert2.min.css') }}" rel="stylesheet" >
     <!-- Custom styles for this page -->
     <link href="{{ asset('sbadmin2/vendor/datatables/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ asset('sbadmin2/vendor/select2/css/select2.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('sbadmin2/vendor/select2-bootstrap4-theme/select2-bootstrap4.css') }}">
 </head>

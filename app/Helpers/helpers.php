@@ -114,7 +114,24 @@ if (!function_exists('html_ordered_menu')) {
                         $menu_html .= '</li>';
                     } else {
                         $active = ($element['id'] == $userdata['active_menu_id']) ? "active" : "";
-                        $menu_html .= '<a  class="collapse-item ' . $active . '" href="' .  url($element['url']) . '">' . $element['name'] . '</a>';
+                        $badge = "";
+                        if(in_array($element['url'], ['invoices_confirm', 'invoices_requesttoken', 'invoices_waitinglist', 'invoices_processing'])){
+                            $stylebadge = "style='absolute; transform: scale(.98); transform-origin: top right; margin-top: -.25rem;'";
+
+                            if($element['url'] == 'invoices_confirm'){
+                                $badge = '<sup id="total-invoice-confirm" class="badge badge-secondary" '.$stylebadge.'>100</sup>';
+                            }
+                            else if($element['url'] == 'invoices_requesttoken'){
+                                $badge = '<sup id="total-invoice-requesttoken" class="badge badge-secondary" '.$stylebadge.'>7</sup>';
+                            }
+                            else if($element['url'] == 'invoices_waitinglist'){
+                                $badge = '<sup id="total-invoice-waitinglist" class="badge badge-secondary" '.$stylebadge.'>7</sup>';
+                            }
+                            else if($element['url'] == 'invoices_processing'){
+                                $badge = '<sup id="total-invoice-processing" class="badge badge-secondary" '.$stylebadge.'>7</sup>';
+                            }
+                        }
+                        $menu_html .= '<a  class="collapse-item ' . $active . '" href="' .  url($element['url']) . '">' . $element['name'].$badge.'</a>';
                     }
                 }
             }

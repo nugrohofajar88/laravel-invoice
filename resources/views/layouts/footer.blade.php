@@ -39,9 +39,28 @@
 
     <script src="{{ asset('jquery-mask/jquery.mask.min.js') }}"></script>
 
+    <script src="{{ asset('sbadmin2/vendor/select2/js/select2.full.min.js') }}"></script>
+
     @vite(['resources/js/app.js'])
 
-    
+    <script>
+        calculateInvoice = function() {
+            $.ajax({
+                url: "{{ route('calculateInvoices') }}", 
+                type: "get",
+                dataType: "json",
+                success: function(result){
+                    let row = result.data;
+                    $("#total-invoice-confirm").html(row.status_0);
+                    $("#total-invoice-requesttoken").html(row.status_1);
+                    $("#total-invoice-waitinglist").html(row.status_2);
+                    $("#total-invoice-processing").html(row.status_3);
+                }
+            });     
+        }
+
+        calculateInvoice();
+    </script>
 </body>
 
 </html>

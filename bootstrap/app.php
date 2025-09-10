@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ShareCart;
 use App\Http\Middleware\checkLogin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -12,9 +13,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Alias middleware (bisa dipanggil di route pakai nama)
         $middleware->alias([
-            'checkLogin' => checkLogin::class
+            'checkLogin' => checkLogin::class,
+            'shareCart'  => ShareCart::class,
         ]);
+
+        // Kalau mau dipasang global (otomatis di semua request web)
+        $middleware->append(ShareCart::class);
+
+        // Atau kalau mau hanya untuk group 'web':
+        // $middleware->group('web', [ ShareCart::class ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

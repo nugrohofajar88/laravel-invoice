@@ -2,15 +2,17 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\JasaController;
 use App\Http\Controllers\PlatController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\SalesController;
 use App\Http\Controllers\OfficeController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MachineController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\JasaController;
 
 Route::get('login', [AuthController::class, 'login'])->name('login');
 Route::post('login', [AuthController::class, 'loginProcess'])->name('loginProcess');
@@ -86,6 +88,40 @@ Route::middleware('checkLogin')->group(function () {
     Route::get('service/serviceGeneratePrice', [JasaController::class, 'serviceGeneratePrice'])->name('serviceGeneratePrice');
     Route::post('service/saveCustomSize', [JasaController::class, 'saveCustomSize'])->name('serviceaveCustomSize');
     Route::get('service/edit/{id}', [JasaController::class, 'edit'])->name('serviceEdit');
-    Route::post('service/update/{id}', [JasaController::class, 'update'])->name('serviceUpdate');
     Route::post('service/destroy/{id}', [JasaController::class, 'destroy'])->name('serviceDestroy');
+
+    Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('invoices/index', [InvoiceController::class, 'index']);
+    Route::get('invoices/get_offices', [InvoiceController::class, 'get_offices'])->name('getOffices');
+    Route::get('invoices/get_customers', [InvoiceController::class, 'get_customers'])->name('getCustomers');
+    Route::get('invoices/get_invoices', [InvoiceController::class, 'get_invoices'])->name('getInvoices');
+    Route::get('invoices/calculate_invoices', [InvoiceController::class, 'calculate_invoices'])->name('calculateInvoices');
+
+    Route::get('invoices_confirm', function () {
+        return redirect('invoices/index?type=confirm');
+    });
+
+    Route::get('invoices_requesttoken', function () {
+        return redirect('invoices/index?type=requesttoken');
+    });
+
+    Route::get('invoices_waitinglist', function () {
+        return redirect('invoices/index?type=waitinglist');
+    });
+
+    Route::get('invoices_processing', function () {
+        return redirect('invoices/index?type=processing');
+    });
+
+    Route::get('invoices_done', function () {
+        return redirect('invoices/index?type=done');
+    });
+
+    Route::get('invoices_cancelled', function () {
+        return redirect('invoices/index?type=cancelled');
+    });
+
+    Route::get('orders', [OrderController::class, 'create'])->name('ordersCreate');
+    Route::get('orders/create/{is_new_transaction}', [OrderController::class, 'create'])->name('ordersCreate');
+
 });

@@ -15,4 +15,3 @@ window.isDecimal = function (evt, obj) {
         return false;
     return true;
 }
-
