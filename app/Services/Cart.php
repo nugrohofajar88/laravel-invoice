@@ -90,6 +90,11 @@ class Cart
         Session::forget($this->sessionKey);
     }
 
+    public function destroy()
+    {
+        return $this->clear();
+    }
+
     public function totalItems()
     {
         return collect($this->contents())->sum('qty');

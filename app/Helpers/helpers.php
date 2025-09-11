@@ -777,3 +777,23 @@ if (!function_exists('object_to_array')) {
         return $result;
     }
 }
+
+if (!function_exists('unset_session')) {
+    /**
+     * Hapus key tertentu dari array session
+     */
+    function unset_session(string $sessionKey, string|array $keys): void
+    {
+        $data = session($sessionKey, []);
+
+        if (!is_array($data)) {
+            return;
+        }
+
+        foreach ((array) $keys as $key) {
+            unset($data[$key]);
+        }
+
+        session([$sessionKey => $data]);
+    }
+}

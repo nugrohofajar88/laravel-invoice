@@ -123,5 +123,6 @@ Route::middleware('checkLogin')->group(function () {
 
     Route::get('orders', [OrderController::class, 'create'])->name('ordersCreate');
     Route::get('orders/create/{is_new_transaction}', [OrderController::class, 'create'])->name('ordersCreate');
+    Route::post('orders/get_customer_rank', [OrderController::class, 'get_customer_rank'])->name('customerGetRank');
 
 });
