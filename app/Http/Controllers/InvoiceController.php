@@ -20,27 +20,34 @@ class InvoiceController extends Controller
 
     public function index(Request $request)
     {
+        $title = 'Invoice All';
         $invoice_type = '';
 
         if($request->query('type') != null){
             set_parent_url("invoices_" . $request->query('type'));
             switch ($request->query('type')) {
                 case 'confirm':
+                    $title = 'Invoice - Konfirmasi';
                     $invoice_type = 0;
                     break;
                 case 'requesttoken':
+                    $title = 'Invoice - Request Token';
                     $invoice_type = 1;
                     break;
                 case 'waitinglist':
+                    $title = 'Invoice - Waiting List';
                     $invoice_type = 2;
                     break;
                 case 'processing':
+                    $title = 'Invoice - Diproses';
                     $invoice_type = 3;
                     break;
                 case 'done':
+                    $title = 'Invoice - Selesai';
                     $invoice_type = 4;
                     break;
                 case 'cancelled':
+                    $title = 'Invoice - Dibatalkan';
                     $invoice_type = 5;
                     break;
                 
@@ -50,7 +57,7 @@ class InvoiceController extends Controller
         }
 
         $data = [
-            "title" => "Invoice",
+            "title" => $title,
             "invoice_type" => $invoice_type,
             "allowed" => $this->access
         ];

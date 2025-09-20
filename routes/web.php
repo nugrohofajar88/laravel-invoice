@@ -122,7 +122,14 @@ Route::middleware('checkLogin')->group(function () {
     });
 
     Route::get('orders', [OrderController::class, 'create'])->name('ordersCreate');
-    Route::get('orders/create/{is_new_transaction}', [OrderController::class, 'create'])->name('ordersCreate');
+    Route::get('orders/create', [OrderController::class, 'create'])->name('ordersCreate');
     Route::post('orders/get_customer_rank', [OrderController::class, 'get_customer_rank'])->name('customerGetRank');
+    Route::get('orders/get_product_list', [OrderController::class, 'get_product_list'])->name('getProductLists');
+    Route::post('orders/add_to_cart', [OrderController::class, 'add_to_cart'])->name('addToCart');
+    Route::post('orders/destroy_cart', [OrderController::class, 'destroy_cart'])->name('destroyCart');
+    Route::post('orders/update_cart', [OrderController::class, 'update_cart'])->name('updateCart');
+    Route::post('orders/checkout_cart', [OrderController::class, 'checkout_cart'])->name('checkoutCart');
+    Route::post('orders/payment', [OrderController::class, 'payment'])->name('paymentCart');
+
 
 });

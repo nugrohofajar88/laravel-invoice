@@ -224,7 +224,7 @@
                 }
             },
             columns: columns,
-            "columnDefs": [
+            columnDefs: [
                 { 
                     "orderable": false, 
                     "targets": 0, 

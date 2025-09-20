@@ -13,23 +13,59 @@ class Cart
         return Session::get($this->sessionKey, []);
     }
 
-    public function add($id, $name, $price, $qty = 1)
+    public function add($items)
     {
         $cart = $this->contents();
+        $result = [];
 
-        if (isset($cart[$id])) {
-            $cart[$id]['qty'] += $qty;
-        } else {
-            $cart[$id] = [
-                'id'    => $id,
-                'name'  => $name,
-                'price' => $price,
-                'qty'   => $qty,
-            ];
+        // cek apakah sudah ada item JASA (type == 2) di cart
+        $hasJasa = false;
+        foreach ($cart as $c) {
+            if (($c['options']['type'] ?? null) == 2) {
+                $hasJasa = true;
+                break;
+            }
         }
 
+        foreach ((array) $items as $item) {
+            $id   = $item['id'];
+            $name = $item['name'];
+            $type = $item['options']['type'] ?? null;
+
+            // kalau cart sudah ada JASA dan item baru juga JASA (id beda) → tolak
+            if ($hasJasa && $type == 2 && !isset($cart[$id])) {
+                $result[$name] = 'only_one_jasa_allowed';
+                continue;
+            }
+
+            if (isset($cart[$id])) {
+                if ($type == 1) {
+                    if (($cart[$id]['qty'] + $item['qty']) <= $cart[$id]['qty_left']) {
+                        $cart[$id]['qty'] += $item['qty'];
+                        $result[$name] = 'added';
+                    } else {
+                        $result[$name] = 'max_stock_reached';
+                    }
+                } else {
+                    $cart[$id]['qty'] += $item['qty'];
+                    $result[$name] = 'added';
+                }
+            } else {
+                $cart[$id] = $item;
+                $result[$name] = 'new_item';
+            }
+
+            // kalau item baru yang berhasil ditambah adalah JASA → update flag
+            if ($type == 2) {
+                $hasJasa = true;
+            }
+        }
+        
         Session::put($this->sessionKey, $cart);
+
+        return $result; // array hasil per item
     }
+
 
     public function update($data)
     {
@@ -53,7 +89,7 @@ class Cart
      */
     protected function updateItem(&$cart, $item)
     {
-        $id = $item['rowid'] ?? null;
+        $id = $item['id'] ?? null;
 
         if ($id && isset($cart[$id])) {
             // Kalau qty = 0 → hapus item
@@ -68,7 +104,7 @@ class Cart
 
             // Tambahin field custom kalau ada (minute, discount, dll)
             foreach ($item as $key => $val) {
-                if (!in_array($key, ['rowid', 'qty', 'price'])) {
+                if (!in_array($key, ['id', 'qty', 'price'])) {
                     $cart[$id][$key] = $val;
                 }
             }
@@ -106,4 +142,15 @@ class Cart
             return $item['price'] * $item['qty'];
         });
     }
+
+    public function get($id)
+    {
+        return $this->contents()[$id] ?? null;
+    }
+
+    public function count()
+    {
+        return count($this->contents());
+    }
+
 }
