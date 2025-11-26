@@ -15,6 +15,7 @@ use App\Models\AccountingPayments;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use App\Models\AccountingPaymentInvoices;
 use App\Models\AccountingPaymentAttachments;
@@ -311,7 +312,12 @@ class OrderController extends Controller
 
         $office = Offices::find($id_office);
         $customer = Customer::find($id_customer);
-        // echo "<pre>";print_r($this->cart());die();
+        
+        $userdata = session('userdata', []);
+            
+        $userdata = array_merge($userdata, array("cart_id_office" => $id_office, "cart_id_customer" => $id_customer));
+        session(['userdata' => $userdata]);   
+
         $data = [
             "title" => "Pembayaran Invoice",
             "today" => get_long_current_date(),
@@ -569,36 +575,43 @@ class OrderController extends Controller
                     $uploadPath = public_path("uploads/offices/{$office_name}/payment_receipts/{$payment_id}");
 
                     // Buat folder jika belum ada
-                    if (!file_exists($uploadPath)) {
-                        mkdir($uploadPath, 0777, true);
+                    if (!File::exists($uploadPath)) {
+                        File::makeDirectory($uploadPath, 0777, true);
                     }
 
+
                     foreach ($request->file('files') as $file) {
-                        if ($file->isValid()) {
-                            // Nama file unik
-                            $encryptedName = uniqid().".".$file->getClientOriginalExtension();
-
-                            // Simpan ke folder public/uploads/...
-                            $file->move($uploadPath, $encryptedName);
-
-                            // Simpan metadata ke DB
-                            AccountingPaymentAttachments::create([
-                                'id_payment'     => $payment_id,
-                                'original_name'  => $file->getClientOriginalName(),
-                                'encrypted_name' => $encryptedName,
-                                'ext'            => $file->getClientOriginalExtension(),
-                                'size'           => $file->getSize(),
-                                'location'       => "uploads/offices/{$office_name}/payment_receipts/{$payment_id}/{$encryptedName}",
-                                'deleted'        => 0,
-                                'created_on'     => now(),
-                            ]);
+                        if (!$file->isValid()) {
+                            continue; // Skip file yang tidak valid
                         }
+                        
+                        // Nama file unik
+                        $encryptedName = uniqid().".".$file->getClientOriginalExtension();
+
+                        // Simpan ke folder public/uploads/...
+                        $file->move($uploadPath, $encryptedName);
+
+                        // Simpan metadata ke DB
+                        AccountingPaymentAttachments::create([
+                            'id_payment'     => $payment_id,
+                            'original_name'  => $file->getClientOriginalName(),
+                            'encrypted_name' => $encryptedName,
+                            'ext'            => $file->getClientOriginalExtension(),
+                            'size'           => File::size($uploadPath . '/' . $encryptedName),
+                            'location'       => "uploads/offices/{$office_name}/payment_receipts/{$payment_id}/{$encryptedName}",
+                            'deleted'        => 0,
+                            'created_on'     => now(),
+                        ]);
                     }
                 }
             }
         }
 
         Cart::destroy();
+        $userdata = session('userdata', []);
+        unset($userdata["cart_id_office"]);
+        unset($userdata["cart_id_customer"]);
+        session(['userdata' => $userdata]);
 
         if($result){
             return redirect()->route('ordersCreate')->with('success', 'Transaksi berhasil disimpan!');

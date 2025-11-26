@@ -308,8 +308,9 @@
             e.preventDefault(); 
         });
 
-        $("#backtocart").on("click", function() {
-            
+        $("#backtocart").on("click", function(e) {
+            e.preventDefault();
+            window.location.href = "{{ route('ordersCreate') }}";
         });
 
         $("#savepayment").on("click", function(){

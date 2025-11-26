@@ -96,6 +96,7 @@ Route::middleware('checkLogin')->group(function () {
     Route::get('invoices/get_customers', [InvoiceController::class, 'get_customers'])->name('getCustomers');
     Route::get('invoices/get_invoices', [InvoiceController::class, 'get_invoices'])->name('getInvoices');
     Route::get('invoices/calculate_invoices', [InvoiceController::class, 'calculate_invoices'])->name('calculateInvoices');
+    Route::get('invoices/detail', [InvoiceController::class, 'detail'])->name('getInvoiceDetail');
 
     Route::get('invoices_confirm', function () {
         return redirect('invoices/index?type=confirm');
