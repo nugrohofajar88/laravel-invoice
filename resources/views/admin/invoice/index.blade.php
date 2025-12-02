@@ -58,6 +58,19 @@
     #list_product td {
         word-wrap: break-word; /* biar teks panjangnya turun baris */
     }
+
+    #modal-loading {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1055; /* di atas modal backdrop */
+        background: rgba(255, 255, 255, 0.8); /* opsional */
+        padding: 20px 40px;
+        border-radius: 10px;
+        backdrop-filter: blur(3px); /* opsional */
+    }
+
 </style>
 
 <!-- Page Heading -->
@@ -165,7 +178,7 @@
       </div>
       <div class="modal-body">
         <div>
-            <form>
+            <form id="invoice-detail">
                 <div class="form-group row text-sm-right text-left">
                     <label for="invoice_number" class="col-sm-2 col-form-label font-weight-bold">No. Invoice :</label>
                     <div class="col-sm-4">
@@ -212,7 +225,7 @@
         </div>
       </div>
       <div class="modal-footer">
-        <div class="row text-center" id="invoice-buttons"></div>
+        <div class="row w-100 text-center" id="invoice-buttons"></div>
       </div>
     </div>
   </div>
@@ -226,11 +239,19 @@
         <p id="notif_msg"></p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">OK</button>
+        <button type="button" class="btn btn-light btn-sm" data-dismiss="modal">OK</button>
       </div>
     </div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
+
+{{-- Modal loading --}}
+<div id="modal-loading" style="display:none;" class="text-center my-3">
+    <div class="spinner-border text-secondary"></div>
+    <div>Loading invoice...</div>
+</div>
+
+
 
 @endsection
 
@@ -319,7 +340,6 @@
         });
 
         let table = $('#list_data').DataTable({
-            processing: true,
             ajax: {
                 url: "{{ route('getInvoices') }}",
                 data: function (d) {
@@ -429,6 +449,12 @@
                     id_office : id_office,
                     id_customer : id_customer,
                     cat : category
+                },
+                beforeSend: function() {
+                    $("#modal-loading").show();
+                },
+                complete: function() {
+                    $("#modal-loading").hide();
                 },
                 success: function(result){
                     if(result.message == "success"){
@@ -547,10 +573,10 @@
                         $("#invoice-buttons").html(buildInvoiceButtons(invoice, category, user, enc, result.data.upload_max));
 
                     }
+
+                    $('#staticBackdrop').modal('show');
                 }
             });		
-
-            $('#staticBackdrop').modal('show');
         }    
     }  
 
@@ -656,7 +682,7 @@
                 html = `
                     <div class="col-md-2"></div>
                     <div class="col-md-2">
-                    <button type="button" class="btn btn-block btn-default btn-sm" onclick="window.close();">
+                    <button type="button" class="btn btn-block btn-light btn-sm" data-dismiss="modal">
                         <i class="fas fa-step-backward"></i> Close
                     </button>
                     </div>
@@ -684,7 +710,7 @@
                 html = `
                     <div class="col-md-3"></div>
                     <div class="col-md-2">
-                    <button type="button" class="btn btn-block btn-default btn-sm" onclick="window.close();">
+                    <button type="button" class="btn btn-block btn-light btn-sm" data-dismiss="modal">
                         <i class="fas fa-step-backward"></i> Close
                     </button>
                     </div>
@@ -708,7 +734,7 @@
                 html = `
                     <div class="col-md-4"></div>
                     <div class="col-md-2">
-                    <button type="button" class="btn btn-block btn-default btn-sm" onclick="window.close();">
+                    <button type="button" class="btn btn-block btn-light btn-sm" data-dismiss="modal">
                         <i class="fas fa-step-backward"></i> Close
                     </button>
                     </div>
@@ -726,7 +752,7 @@
                 html = `
                     <div class="col-md-3"></div>
                     <div class="col-md-2">
-                    <button type="button" class="btn btn-block btn-default btn-sm" onclick="window.close();">
+                    <button type="button" class="btn btn-block btn-light btn-sm" data-dismiss="modal">
                         <i class="fas fa-step-backward"></i> Close
                     </button>
                     </div>
@@ -750,7 +776,7 @@
                 html = `
                     <div class="col-md-1"></div>
                     <div class="col-md-2">
-                    <button type="button" class="btn btn-block btn-default btn-sm" onclick="window.close();">
+                    <button type="button" class="btn btn-block btn-light btn-sm" data-dismiss="modal">
                         <i class="fas fa-step-backward"></i> Close
                     </button>
                     </div>
